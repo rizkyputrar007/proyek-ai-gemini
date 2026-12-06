@@ -1,0 +1,17 @@
+name: Tes AI Gemini
+
+on:
+  workflow_dispatch: # Ini membuat kita bisa menjalankan tes secara manual
+
+jobs:
+  tes-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Panggil Gemini
+        uses: google-github-actions/run-gemini-cli@v0
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: "Halo Gemini, tolong buatkan satu kalimat motivasi untuk belajar coding hari ini."
