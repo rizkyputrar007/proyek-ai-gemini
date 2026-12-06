@@ -1,4 +1,4 @@
-name: Tes AI Gemini
+name: Tes API Gemini
 
 on:
   workflow_dispatch:
@@ -7,13 +7,9 @@ jobs:
   tes-ai:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout kode
-        uses: actions/checkout@v4
-
-      - name: Panggil Gemini
-        uses: google-github-actions/run-gemini-cli@v0
-        env:
-          GEMINI_CLI_TRUST_WORKSPACE: "true"
-        with:
-          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          prompt: "Halo Gemini, tolong buatkan satu kalimat motivasi untuk belajar coding hari ini."
+      - name: Panggil API Gemini secara langsung
+        run: |
+          curl -X POST \
+            -H "Content-Type: application/json" \
+            -d '{"contents":[{"parts":[{"text":"Halo Gemini, tolong buatkan satu kalimat motivasi untuk belajar coding hari ini."}]}]}' \
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${{ secrets.GEMINI_API_KEY }}"
