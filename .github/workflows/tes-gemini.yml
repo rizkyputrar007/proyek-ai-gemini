@@ -2,7 +2,7 @@ name: Bot Gemini Penjawab Issue
 
 on:
   issues:
-    types: [opened] # AI berjalan otomatis saat Issue baru dibuat
+    types: [opened]
 
 permissions:
   issues: write
@@ -12,6 +12,10 @@ jobs:
   jawab-issue:
     runs-on: ubuntu-latest
     steps:
+      # INI DIA TAMBAHANNYA: Agar bot tahu di repo mana dia berada
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Ambil pertanyaan dari Issue
         id: ambil_pertanyaan
         run: |
@@ -36,3 +40,4 @@ jobs:
           gh issue comment ${{ github.event.issue.number }} -F jawaban_bot.txt
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }} # Tambahan agar bot tahu nama repo-mu
