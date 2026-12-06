@@ -1,15 +1,24 @@
-name: Tes API Gemini
+name: Tanya AI Bebas
 
 on:
   workflow_dispatch:
+    inputs:
+      pertanyaan:
+        description: 'Ketik pertanyaanmu untuk Gemini di sini'
+        required: true
+        default: 'Buatkan pantun jenaka tentang coding.'
 
 jobs:
-  tes-ai:
+  tanya-ai:
     runs-on: ubuntu-latest
     steps:
-      - name: Panggil API Gemini secara langsung
+      - name: Kirim Pertanyaan ke Gemini
+        env:
+          PERTANYAAN: ${{ github.event.inputs.pertanyaan }}
         run: |
+          JSON_PAYLOAD=$(jq -n --arg text "$PERTANYAAN" '{contents: [{parts: [{text: $text}]}]}')
+          
           curl -X POST \
             -H "Content-Type: application/json" \
-            -d '{"contents":[{"parts":[{"text":"Halo Gemini, tolong buatkan satu kalimat motivasi untuk belajar coding hari ini."}]}]}' \
+            -d "$JSON_PAYLOAD" \
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${{ secrets.GEMINI_API_KEY }}"
