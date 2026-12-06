@@ -1,24 +1,38 @@
-name: Tanya AI Bebas
+name: Bot Gemini Penjawab Issue
 
 on:
-  workflow_dispatch:
-    inputs:
-      pertanyaan:
-        description: 'Ketik pertanyaanmu untuk Gemini di sini'
-        required: true
-        default: 'Buatkan pantun jenaka tentang coding.'
+  issues:
+    types: [opened] # AI berjalan otomatis saat Issue baru dibuat
+
+permissions:
+  issues: write
+  contents: read
 
 jobs:
-  tanya-ai:
+  jawab-issue:
     runs-on: ubuntu-latest
     steps:
-      - name: Kirim Pertanyaan ke Gemini
-        env:
-          PERTANYAAN: ${{ github.event.inputs.pertanyaan }}
+      - name: Ambil pertanyaan dari Issue
+        id: ambil_pertanyaan
+        run: |
+          echo "PERTANYAAN=Judul: ${{ github.event.issue.title }}. Isi: ${{ github.event.issue.body }}" >> $GITHUB_ENV
+
+      - name: Tanya ke Gemini
+        id: tanya_gemini
         run: |
           JSON_PAYLOAD=$(jq -n --arg text "$PERTANYAAN" '{contents: [{parts: [{text: $text}]}]}')
           
-          curl -X POST \
+          RESPONSE=$(curl -s -X POST \
             -H "Content-Type: application/json" \
             -d "$JSON_PAYLOAD" \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${{ secrets.GEMINI_API_KEY }}"
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${{ secrets.GEMINI_API_KEY }}")
+          
+          JAWABAN=$(echo "$RESPONSE" | jq -r '.candidates[0].content.parts[0].text // "Maaf, bot sedang sibuk atau kuota habis."')
+          
+          echo "$JAWABAN" > jawaban_bot.txt
+
+      - name: Balas di kolom komentar Issue
+        run: |
+          gh issue comment ${{ github.event.issue.number }} -F jawaban_bot.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
