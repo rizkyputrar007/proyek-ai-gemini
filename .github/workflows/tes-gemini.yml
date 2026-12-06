@@ -1,7 +1,7 @@
 name: Tes AI Gemini
 
 on:
-  workflow_dispatch: # Ini membuat kita bisa menjalankan tes secara manual
+  workflow_dispatch:
 
 jobs:
   tes-ai:
@@ -12,6 +12,8 @@ jobs:
 
       - name: Panggil Gemini
         uses: google-github-actions/run-gemini-cli@v0
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: "Halo Gemini, tolong buatkan satu kalimat motivasi untuk belajar coding hari ini."
